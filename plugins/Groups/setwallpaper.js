@@ -10,9 +10,14 @@ export default {
     aliases: ['setwall'],
     description: 'Set a group chat wallpaper from an image',
     run: async (context) => {
-        const { client, m, IsGroup, prefix } = context;
+        const { client, m, isGroup, isAdmin, Owner, prefix } = context;
         const quoted = context.quoted || m.quoted;
         const pfx = prefix || '.';
+
+        if ((isGroup || m.isGroup || m.chat?.endsWith('@g.us')) && !isAdmin && !Owner) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, formatStylishReply('Admins only! You need admin rights to change the group wallpaper.'));
+        }
 
         try {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -44,7 +49,7 @@ export default {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                     return sendInteractive(client, m, formatStylishReply("That group link didn't work. Check it and try again."));
                 }
-            } else if (IsGroup || m.chat.endsWith('@g.us')) {
+            } else if (isGroup || m.isGroup || m.chat.endsWith('@g.us')) {
                 targetJid = m.chat;
             }
             if (!targetJid) {

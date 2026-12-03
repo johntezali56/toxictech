@@ -15,7 +15,7 @@ export default {
                 return sendInteractive(client, m, '╭─❏ 「 PIN 」\n│ \n│ Quote a message to pin it,\n│ you absolute muppet.\n╰───────────────\n> ©𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮');
             }
 
-            const isUnpin = (args[0] || '').toLowerCase() === 'unpin';
+            const isUnpin = (args[0] || '').toLowerCase() === 'unpin' || (m.body || '').trim().toLowerCase().includes('unpin');
 
             const messageKey = {
                 id: m.quoted.id,
@@ -24,10 +24,9 @@ export default {
             };
 
             try {
-                await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
                 await client.pinMessage(m.chat, messageKey, isUnpin ? 0 : 1);
-                await sendInteractive(client, m, `╭─❏ 「 PIN 」
-╭─❏ 「 ${isUnpin ? 'UNPINNED' : 'PINNED'} 」\n│ \n│ Message ${isUnpin ? 'unpinned' : 'pinned'} successfully.\n╰───────────────\n> ©𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                await sendInteractive(client, m, `╭─❏ 「 ${isUnpin ? 'UNPINNED' : 'PINNED'} 」\n│ \n│ Message ${isUnpin ? 'unpinned' : 'pinned'} successfully.\n╰───────────────\n> ©𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
             } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 console.error('[PIN ERROR]', error?.message || error);

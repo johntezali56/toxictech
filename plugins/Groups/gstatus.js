@@ -58,7 +58,8 @@ export default {
   aliases: ['groupstatus', 'gs', 'gstat', 'groupst', 'gstatuspost'],
   description: 'Posts media or text as a group status.',
   run: async (context) => {
-    const { client, m, prefix, IsGroup, botname } = context;
+    const { client, m, prefix, isGroup, botname } = context;
+    const _inGroup = isGroup || m.isGroup || m.chat?.endsWith('@g.us');
 
     try {
       if (!botname) {
@@ -194,7 +195,7 @@ export default {
       let targetGroupJid = null;
       let inlineText = null;
 
-      if (IsGroup) {
+      if (_inGroup) {
         targetGroupJid = m.chat;
         inlineText = afterCmd || null;
       } else {
@@ -325,7 +326,7 @@ export default {
       await _sendStatusToGroup(client, targetGroupJid, mediaType, buffer, caption, mediaAttrs);
 
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-      if (!IsGroup) {
+      if (!_inGroup) {
         await client.sendMessage(m.chat, { text: _fmt('✅ Status posted to group!') });
       }
 

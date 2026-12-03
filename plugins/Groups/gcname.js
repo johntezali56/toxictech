@@ -1,4 +1,4 @@
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import middleware from '../../utils/botUtil/middleware.js';
   import { sendInteractive } from '../../lib/sendInteractive.js';
 
   const fmt = (msg) => `╭─❏ 「 GCNAME 」\n│ ${msg}\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
@@ -8,25 +8,9 @@ import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
     aliases: ['changename','changegcname','groupname','editgcname','renamegc','setgcname','gcnm','renamegroup','setgroupname','gname','rengc'],
     description: 'Change the group name/subject',
     run: async (context) => {
-      await ownerMiddleware(context, async () => {
-        const { client, m, text, isBotAdmin, IsGroup } = context;
+      await middleware(context, async () => {
+        const { client, m, text } = context;
         client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
-
-        if (!IsGroup) {
-          client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-          return sendInteractive(client, m, fmt('Group only command.'));
-        }
-
-        if (!isBotAdmin) {
-          client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-          return sendInteractive(client, m, fmt('Make me admin first so I can rename the group.'));
-        }
-
-        const isAdmin = m.isAdmin;
-        if (!isAdmin) {
-          client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-          return sendInteractive(client, m, fmt("You're not an admin, what are you doing 💀"));
-        }
 
         const newName = (text || '').trim();
         if (!newName) {

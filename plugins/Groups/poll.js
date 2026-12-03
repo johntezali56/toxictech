@@ -36,12 +36,12 @@ export default {
                     selectableCount: 1
                 }
             });
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch {
             const nums = ['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','⓫','⓬'];
-            const optText = options.map((o,i) => `╭─❏ 「 POLL 」
-│ ${nums[i]||'•'} ${o}`).join('\n');
-            await sendInteractive(client, m, `╭─❏ 「 POLL」
-│ ❓ ${question}\n${optText}\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
+            const optText = options.map((o,i) => `│ ${nums[i]||'•'} ${o}`).join('\n');
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+            await sendInteractive(client, m, `╭─❏ 「 POLL」\n│ ❓ ${question}\n${optText}\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         }
     }
 };

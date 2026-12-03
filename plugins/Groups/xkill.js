@@ -33,17 +33,23 @@ export default async (context) => {
                 const cached = globalThis.lidPhoneCache.get(lidNum);
                 if (cached) return String(cached).replace(/\D/g, '') + '@s.whatsapp.net';
             }
-            return normalizeJid(base);
+            return base;
         };
 
         const groupMetadata = await client.groupMetadata(m.chat);
         const participants = groupMetadata.participants;
-        const botJid = normalizeJid(client.user.id);
-        const senderJid = normalizeJid(m.sender);
+        const botNum = (client.user?.id || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+        const botLid = (client.user?.lid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+        const senderNum = (m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+        const senderLid = (m.key?.participant || m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
         const usersToKick = participants.filter(p => {
             const pJid = resolveParticipantJid(p);
-            return pJid !== botJid && pJid !== senderJid;
+            const pNum = pJid.split('@')[0].split(':')[0].replace(/\D/g, '');
+            const pLid = (p.lid || (String(p.id || '').endsWith('@lid') ? p.id : '')).split('@')[0].split(':')[0].replace(/\D/g, '');
+            if (pNum && (pNum === botNum || pNum === senderNum)) return false;
+            if (pLid && (pLid === botLid || pLid === senderLid)) return false;
+            return Boolean(pJid);
         });
 
         await client.sendMessage(m.chat, { react: { text: '⚠️', key: m.reactKey } });

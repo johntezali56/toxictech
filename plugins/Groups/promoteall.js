@@ -31,8 +31,7 @@ export default {
                 const meta = await client.groupMetadata(m.chat);
                 const participants = meta.participants;
                 const nonAdmins = participants.filter(p => p.admin !== 'admin' && p.admin !== 'superadmin');
-                const jids = nonAdmins.map(p => resolveP(p, participants)).filter(Boolean);
-
+                const jids = nonAdmins.map(p => resolveP(p, participants) || p.jid || p.id).filter(Boolean);
                 if (!jids.length) return client.sendMessage(m.chat, { text: BOX('PROMOTEALL', ["Everyone's already an admin. Nothing to do."]) });
 
                 await client.sendMessage(m.chat, { text: BOX('PROMOTEALL', [`Promoting ${jids.length} members...`]) });

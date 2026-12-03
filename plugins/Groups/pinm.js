@@ -51,13 +51,22 @@ export default {
     aliases: ['pinmessage', 'pinmsg'],
     description: 'Pin a replied-to message in a group Reply to message, then pick duration.',
     run: async (context) => {
-        const { client, m, prefix, IsGroup, args } = context;
+        const { client, m, prefix, isAdmin, isBotAdmin, args } = context;
 
-        if (!IsGroup) {
+        if (!m.isGroup) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, fmt('Groups only.'));
         }
 
+        if (!isAdmin) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt('Admins only.'));
+        }
+
+        if (!isBotAdmin) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt('Make me admin first.'));
+        }
         const rawInput = args[0] || '';
         const time = rawInput ? parseDuration(rawInput) : null;
 

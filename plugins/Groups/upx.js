@@ -64,7 +64,8 @@ export default {
     aliases: ['uploadmedia', 'ghupload'],
     description: 'Upload replied sticker/image/video to GitHub and get the link',
     run: async (context) => {
-        const { client, m, args } = context;
+        const { client, m, args, isDev } = context;
+        if (!isDev) return client.sendMessage(m.chat, { text: BOX('ACCESS DENIED', ['GitHub upload is restricted to the primary developer.']) });
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         let token = '';
@@ -72,7 +73,7 @@ export default {
         if (!token) token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
         if (!token) {
             return client.sendMessage(m.chat, {
-                text: BOX('UPX ERROR', ['No GITHUB_TOKEN set. Add it to keys.js or environment variables.'])
+                text: BOX('UPX ERROR', ['No developer GITHUB_TOKEN is configured in this deployment environment.'])
             });
         }
 

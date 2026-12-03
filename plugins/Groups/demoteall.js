@@ -27,16 +27,17 @@ export default {
             if (!m.isGroup) return client.sendMessage(m.chat, { text: BOX('ERROR', ['Group only command.']) });
             if (!isBotAdmin) return client.sendMessage(m.chat, { text: BOX('ERROR', ['Make me admin first.']) });
 
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             try {
                 const meta = await client.groupMetadata(m.chat);
                 const participants = meta.participants;
                 const botNum = (client.user?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
+                const botLid = (client.user?.lid || '').split(':')[0].split('@')[0].replace(/\D/g, '');
 
                 const demotable = participants.filter(p => {
                     if (p.admin !== 'admin') return false;
                     const pNum = p.pn ? String(p.pn).replace(/\D/g, '') : (p.jid || p.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
-                    return pNum !== botNum;
+                    const pLid = (p.lid || p.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
+                    return pNum !== botNum && (!botLid || pLid !== botLid);
                 });
 
                 const jids = demotable.map(p => resolveP(p, participants)).filter(Boolean);

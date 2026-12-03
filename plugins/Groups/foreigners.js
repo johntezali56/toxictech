@@ -26,24 +26,24 @@ export default async (context) => {
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                 return sendInteractive(client, m, `╭─❏ 「 FOREIGNERS」\n│ No foreigners detected. Group is clean, for now.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
             }
-            let txt = `╭─❏ 「 FOREIGNERS」
-│ Country code not matching: ${mycode}\n│ Found ${foreignList.length} unwanted guests:\n│ \n`;
-            for (const jid of foreignList) txt += `╭─❏ 「 FOREIGNERS 」
-│ @${jid.split('@')[0]}\n`;
-            txt += `╭─❏ 「 FOREIGNERS 」
-│ \n│ Send .foreigners -x to yeet them all\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
+            let txt = `╭─❏ 「 FOREIGNERS」\n│ Country code not matching: ${mycode}\n│ Found ${foreignList.length} unwanted guests:\n│ \n`;
+            for (const jid of foreignList) txt += `│ @${jid.split('@')[0]}\n`;
+            txt += `│ \n│ Send .foreigners -x to yeet them all\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
             await client.sendMessage(m.chat, { text: txt, mentions: foreignList }, { quoted: m });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } else if (args[0] === '-x') {
+            if (foreignList.length === 0) {
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                return sendInteractive(client, m, `╭─❏ 「 FOREIGNERS」\n│ No foreigners to remove. Group is already clean.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
+            }
             await client.sendMessage(m.chat, {
-                text: `╭─❏ 「 PURGE MODE」
-│ Removing all ${foreignList.length} foreigners now.\n│ Goodbye losers, you won't be missed.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`
+                text: `╭─❏ 「 PURGE MODE」\n│ Removing all ${foreignList.length} foreigners now.\n│ Goodbye losers, you won't be missed.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`
             }, { quoted: m });
             setTimeout(async () => {
                 await client.groupParticipantsUpdate(m.chat, foreignList, 'remove');
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                 setTimeout(() => {
-                    sendInteractive(client, m, `╭─❏ 「 FOREIGNERS 」
-│ All foreigners removed. Group cleansed.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
+                    sendInteractive(client, m, `╭─❏ 「 FOREIGNERS 」\n│ All foreigners removed. Group cleansed.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
                 }, 1000);
             }, 1000);
         }

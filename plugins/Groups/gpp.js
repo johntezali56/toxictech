@@ -1,5 +1,5 @@
 import { getSettings } from '../../database/config.js';
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import middleware from '../../utils/botUtil/middleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const formatStylishReply = (message) => {
@@ -8,26 +8,10 @@ const formatStylishReply = (message) => {
 };
 
 export default async (context) => {
-    await ownerMiddleware(context, async () => {
-        const { client, m, text, isBotAdmin, IsGroup } = context;
+    await middleware(context, async () => {
+        const { client, m } = context;
         const quoted = context.quoted || m.quoted;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-        
-        if (!IsGroup) {
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, formatStylishReply("Group only command idiot"));
-        }
-        
-        if (!isBotAdmin) {
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, formatStylishReply("I need to be *admin* to change group picture. Please make me admin first."));
-        }
-        
-        const isAdmin = m.isAdmin;
-        if (!isAdmin) {
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, formatStylishReply("You're not admin!"));
-        }
         
         let imageBuffer;
         

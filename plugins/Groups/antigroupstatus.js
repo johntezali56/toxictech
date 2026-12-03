@@ -10,9 +10,17 @@ export default {
     aliases: ['antigcstatus', 'ags', 'nogroupstatus', 'blockgcstatus'],
     description: 'Toggle anti-group-status protection. Usage: .antigroupstatus warn|kick|delete|off',
     run: async (context) => {
-        const { client, m, args, prefix } = context;
+        const { client, m, args, isAdmin, isBotAdmin, prefix } = context;
         if (!m.chat?.endsWith('@g.us')) {
             return sendInteractive(client, m, fmt('This command is for groups only.'));
+        }
+        if (!isAdmin) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt("Admins only. You're not special enough."));
+        }
+        if (!isBotAdmin) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt("Make me admin first. I can't enforce group status rules without power."));
         }
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 

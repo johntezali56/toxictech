@@ -29,7 +29,7 @@ export default async (context) => {
 │ What a surprise, no one's\n│ begging to join this dumpster fire.\n│ No pending requests, idiot.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
   }
 
-  await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
+  await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
 
   for (const participant of responseList) {
     try {

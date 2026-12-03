@@ -10,9 +10,17 @@ export default {
     aliases: ['badword', 'nobadword', 'antiswear', 'antiprofanity'],
     description: 'Toggle anti-bad-word protection. Usage: .antibadword warn|kick|delete|off',
     run: async (context) => {
-        const { client, m, args, prefix } = context;
+        const { client, m, args, isAdmin, isBotAdmin, prefix } = context;
         if (!m.chat?.endsWith('@g.us')) {
             return sendInteractive(client, m, fmt('This command is for groups only.'));
+        }
+        if (!isAdmin) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt("Admins only. You're not special enough."));
+        }
+        if (!isBotAdmin) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt("Make me admin first. I can't enforce bad-word rules without power."));
         }
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
@@ -61,9 +69,13 @@ export default {
 };
 
 export const badwordManage = async (context, action) => {
-    const { client, m, args, prefix } = context;
+    const { client, m, args, isAdmin, prefix } = context;
     if (!m.chat?.endsWith('@g.us')) {
         return sendInteractive(client, m, fmt('This command is for groups only.'));
+    }
+    if (action !== 'list' && !isAdmin) {
+        await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+        return sendInteractive(client, m, fmt("Admins only. You're not special enough."));
     }
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
