@@ -13,7 +13,7 @@ export default {
 
         if (!prompt) {
             return sendInteractive(client, m, `╭─❏ 「 Sᴏʀᴀ AI」
-│ Describe a scene to generate.\n│ Example: ${prefix}sora a dragon flying over Tokyo\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ Describe a scene to generate.\n│ Example: ${prefix}sora a dragon flying over Tokyo\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         }
 
         try {
@@ -31,13 +31,13 @@ export default {
             await client.sendMessage(m.chat, {
                 image: buffer,
                 caption: `╭─❏ 「 Sᴏʀᴀ AI Sᴄᴇɴᴇ」
-│ Prompt: ${prompt}\n│ Resolution: 1280×720\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`
+│ Prompt: ${prompt}\n│ Resolution: 1280×720\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`
             });
 
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             await sendInteractive(client, m, `╭─❏ 「 Fᴀɪʟᴇᴅ」
-│ Could not generate scene.\n│ Try a different prompt.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ Could not generate scene.\n│ Try a different prompt.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         }
     }
 };

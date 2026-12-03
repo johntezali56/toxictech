@@ -2,11 +2,7 @@ import fetch from 'node-fetch';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import FormData from 'form-data';
 
-// obfuscated key parts — not stored as a plain string
-const _k = () => {
-    const a = [75, 56, 52, 49, 57, 55, 49, 52, 55, 55, 56, 56, 57, 53, 55];
-    return String.fromCharCode(...a);
-};
+const _k = () => process.env.OCR_SPACE_API_KEY || '';
 
 export default {
     name: 'ocr',
@@ -15,9 +11,10 @@ export default {
     run: async (context) => {
         const { client, m, text } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
-        const fmt = (msg) => `╭─❏ 「 OCR 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`;
+        const fmt = (msg) => `╭─❏ 「 OCR 」\n│ ${msg}\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
 
         try {
+            if (!_k()) return sendInteractive(client, m, fmt('Set OCR_SPACE_API_KEY in .env to enable OCR.'));
             let imageUrl = null;
             let buffer = null;
 

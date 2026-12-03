@@ -13,7 +13,7 @@ export default {
             return sendInteractive(client, m, `╭─❏ 「 GPT」
 │ Example: ${prefix || '.'}gpt hello
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         }
         try {
             const { reply } = await groqChat({
@@ -28,14 +28,14 @@ export default {
             await sendInteractive(client, m, `╭─❏ 「 GPT」
 │ ${reply}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         } catch (error) {
             console.error('GPT error:', error);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             await sendInteractive(client, m, `╭─❏ 「 GPT」
 │ ${error.message || error}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         }
     }
 };

@@ -8,7 +8,7 @@ export default async (context) => {
     if (!text) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 Cᴏᴅᴇɢᴇɴ」
-│ Example usage:\n│ .codegen Function to calculate triangle area|Python\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ Example usage:\n│ .codegen Function to calculate triangle area|Python\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
     }
 
     let [prompt, language] = text.split("|").map(v => v.trim());
@@ -16,7 +16,7 @@ export default async (context) => {
     if (!prompt || !language) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Invalid format!\n│ Use the format: .codegen <prompt>|<language>\n│ Example: .codegen Check for prime number|JavaScript\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ Invalid format!\n│ Use the format: .codegen <prompt>|<language>\n│ Example: .codegen Check for prime number|JavaScript\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
     }
 
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -31,17 +31,17 @@ export default async (context) => {
         if (!data || typeof data !== "string") {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Failed to retrieve code from API.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ Failed to retrieve code from API.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
         }
 
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         sendInteractive(client, m, `╭─❏ 「 Cᴏᴅᴇɢᴇɴ (${language})」
-` + "```" + language.toLowerCase() + "\n" + data.trim() + "\n```" + `\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+` + "```" + language.toLowerCase() + "\n" + data.trim() + "\n```" + `\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
 
     } catch (error) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
         console.error(error);
         sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ An error occurred while processing your request.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ An error occurred while processing your request.\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
     }
 };
