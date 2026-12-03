@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TOXIC-TECH Mini-App Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at top, #101a33 0%, #060913 100%);
+    color: #e8f6ff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .hub {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(160deg, #080b16, #101a33 55%, #0a1020);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 10px 30px #000c, 0 0 0 1px #23f7ff33 inset;
+  }
+  .brand {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: #23f7ff;
+    text-shadow: 0 0 10px #23f7ff88;
+    margin-bottom: 10px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    padding: 8px 4px;
+    border-radius: 12px;
+    border: 1px solid #23f7ff33;
+    background: #0d162b;
+    color: #9fd8ff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: #16324d;
+    color: #ffffff;
+    border-color: #23f7ff;
+    box-shadow: 0 0 10px #23f7ff55;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .status {
+    text-align: center;
+    font-size: 13px;
+    color: #9fd8ff;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+  .bar {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: #16233f;
+    color: #bfefff;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #23f7ff44;
+    cursor: pointer;
+  }
+  button.btn:active { transform: scale(0.96); }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #23f7ff44;
+    box-shadow: 0 0 16px #23f7ff22;
+  }
+  .sq {
+    position: relative;
+    width: 100%;
+    padding-top: 100%;
+    background: #101c33;
+    cursor: pointer;
+  }
+  .sq.dark { background: #0a1224; }
+  .sq span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    user-select: none;
+  }
+  .sq.w span { color: #f4fdff; text-shadow: 0 0 7px #7ff0ff, 0 0 2px #000; }
+  .sq.b span { color: #ff56d0; text-shadow: 0 0 8px #ff56d0aa, 0 0 2px #000; }
+  .sq.sel { box-shadow: 0 0 0 2px #23f7ff inset; background: #16324d; }
+  .sq.mv:after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 26%; height: 26%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #23f7ffaa;
+  }
+  .sq.cap:after {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    border: 2px solid #ff56d0cc;
+  }
+  .sq.chk { background: #4a0f2a; box-shadow: 0 0 0 2px #ff2e63 inset; }
+  .sq.last { box-shadow: 0 0 0 2px #b479ff88 inset; }
+  .info {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #7fa8c9;
+    text-align: center;
+    min-height: 14px;
+  }
+  .side-pick {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .ttt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  .ttt-cell {
+    aspect-ratio: 1;
+    background: #0d172e;
+    border: 1px solid #23f7ff44;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ttt-cell.x { color: #23f7ff; text-shadow: 0 0 10px #23f7ff88; }
+  .ttt-cell.o { color: #ff56d0; text-shadow: 0 0 10px #ff56d088; }
+  .rps-choices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .rps-btn {
+    padding: 16px 8px;
+    border-radius: 16px;
+    background: #0d172e;
+    border: 1px solid #23f7ff44;
+    color: #e8f6ff;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .rps-btn small { font-size: 11px; color: #9fd8ff; }
+  .rps-score {
+    display: flex;
+    justify-content: space-around;
+    background: #0a1224;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #23f7ff22;
+    font-size: 13px;
+  }
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #5d84a6;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="hub">
+  <div class="brand">TOXIC MINI-APPS</div>
+  <div class="tabs">
+    <button class="tab active" data-app="chess" onclick="switchApp('chess')">♟️ Chess</button>
+    <button class="tab" data-app="tictactoe" onclick="switchApp('tictactoe')">⭕ TicTacToe</button>
+    <button class="tab" data-app="rps" onclick="switchApp('rps')">✊ RPS</button>
+  </div>
+
+  <!-- CHESS -->
+  <div id="panel-chess" class="panel active">
+    <div class="status" id="ch-st">Your move (White)</div>
+    <div class="side-pick">
+      <button class="btn" onclick="chessStart('w')">Play White</button>
+      <button class="btn" onclick="chessStart('b')">Play Black</button>
+    </div>
+    <div class="board" id="ch-bd"></div>
+    <div class="bar">
+      <button class="btn" onclick="chessUndo()">Undo</button>
+      <button class="btn" onclick="chessFlip()">Flip Board</button>
+    </div>
+    <div class="info" id="ch-inf"></div>
+  </div>
+
+  <!-- TIC TAC TOE -->
+  <div id="panel-tictactoe" class="panel">
+    <div class="status" id="ttt-st">Your turn (X)</div>
+    <div class="ttt-grid" id="ttt-bd"></div>
+    <div class="bar">
+      <button class="btn" onclick="tttReset('ai')">vs AI</button>
+      <button class="btn" onclick="tttReset('pvp')">2 Players</button>
+    </div>
+  </div>
+
+  <!-- ROCK PAPER SCISSORS -->
+  <div id="panel-rps" class="panel">
+    <div class="status" id="rps-st">Pick your move!</div>
+    <div class="rps-score">
+      <span>You: <strong id="rps-u">0</strong></span>
+      <span>Draws: <strong id="rps-d">0</strong></span>
+      <span>Bot: <strong id="rps-b">0</strong></span>
+    </div>
+    <div class="rps-choices">
+      <button class="rps-btn" onclick="playRPS('rock')">✊<small>Rock</small></button>
+      <button class="rps-btn" onclick="playRPS('paper')">✋<small>Paper</small></button>
+      <button class="rps-btn" onclick="playRPS('scissors')">✌️<small>Scissors</small></button>
+    </div>
+    <div class="bar">
+      <button class="btn" onclick="resetRPS()">Reset Score</button>
+    </div>
+  </div>
+
+  <div class="footer">TOXIC-TECH • WhatsApp Mini-App Hub</div>
+</div>
+
+<script>
+function switchApp(app) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.app === app));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + app));
+}
+
+/* --- NEON CHESS --- */
+(function(){
+  var GLYPH={P:'♙',N:'♘',B:'♗',R:'♖',Q:'♕',K:'♔',p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+  var VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+  var START='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
+  var bd=document.getElementById('ch-bd'),st=document.getElementById('ch-st'),inf=document.getElementById('ch-inf');
+  var S={},human='w',flip=false,sel=-1,moves=[],busy=false,hist=[],over=false,cells=[];
+  for(var i=0;i<64;i++){var d=document.createElement('div');d.className='sq';var sp=document.createElement('span');d.appendChild(sp);bd.appendChild(d);cells.push(d);(function(idx){d.addEventListener('click',function(){tap(idx)})})(i)}
+  function isW(c){return c!=='.'&&c===c.toUpperCase()}
+  function side(c){return c==='.'?null:(isW(c)?'w':'b')}
+  function clone(s){return{b:s.b.slice(),t:s.t,c:{K:s.c.K,Q:s.c.Q,k:s.c.k,q:s.c.q},ep:s.ep,hm:s.hm}}
+  function fresh(){return{b:START.split(''),t:'w',c:{K:true,Q:true,k:true,q:true},ep:-1,hm:0}}
+  function findKing(s,t){var k=t==='w'?'K':'k';for(var i=0;i<64;i++)if(s.b[i]===k)return i;return -1}
+  function attacked(s,sq,by){
+    var b=s.b,r=sq>>3,f=sq&7,i,rr,ff,pd=by==='w'?1:-1;
+    for(var df=-1;df<=1;df+=2){rr=r+pd;ff=f+df;if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===(by==='w'?'P':'p'))return true}
+    var nd=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+    for(i=0;i<8;i++){rr=r+nd[i][0];ff=f+nd[i][1];if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===(by==='w'?'N':'n'))return true}
+    var kd=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+    for(i=0;i<8;i++){rr=r+kd[i][0];ff=f+kd[i][1];if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===(by==='w'?'K':'k'))return true}
+    var dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+    for(i=0;i<8;i++){var dr=dirs[i][0],dfx=dirs[i][1],diag=dr!==0&&dfx!==0;rr=r+dr;ff=f+dfx;while(rr>=0&&rr<8&&ff>=0&&ff<8){var p=b[rr*8+ff];if(p!=='.'){if(side(p)===by){var lp=p.toLowerCase();if(lp==='q'||(diag&&lp==='b')||(!diag&&lp==='r'))return true}break}rr+=dr;ff+=dfx}}
+    return false;
+  }
+  function inCheck(s,t){var k=findKing(s,t);return k<0?false:attacked(s,k,t==='w'?'b':'w')}
+  function push(l,from,to,pr,flag){l.push({f:from,t:to,p:pr||'',x:flag||''})}
+  function pseudo(s){
+    var out=[],b=s.b,t=s.t;
+    for(var i=0;i<64;i++){
+      var pc=b[i];if(pc==='.'||side(pc)!==t)continue;
+      var r=i>>3,f=i&7,lp=pc.toLowerCase();
+      if(lp==='p'){
+        var d=t==='w'?-1:1,st1=t==='w'?6:1,last=t==='w'?0:7,one=(r+d)*8+f;
+        if(r+d>=0&&r+d<8&&b[one]==='.'){if(r+d===last)push(out,i,one,'q');else push(out,i,one);var two=(r+2*d)*8+f;if(r===st1&&b[two]==='.')push(out,i,two,'','dp')}
+        for(var dd=-1;dd<=1;dd+=2){var cf=f+dd,cr=r+d;if(cf<0||cf>7||cr<0||cr>7)continue;var ci=cr*8+cf,tp=b[ci];if(tp!=='.'&&side(tp)!==t){if(cr===last)push(out,i,ci,'q');else push(out,i,ci)}else if(ci===s.ep&&s.ep>=0)push(out,i,ci,'','ep')}
+      }else if(lp==='n'){
+        var nd=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for(var j=0;j<8;j++){var nr=r+nd[j][0],nf=f+nd[j][1];if(nr>=0&&nr<8&&nf>=0&&nf<8){var ni=nr*8+nf;if(b[ni]==='.'||side(b[ni])!==t)push(out,i,ni)}}
+      }else if(lp==='k'){
+        var kd=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        for(var k=0;k<8;k++){var kr=r+kd[k][0],kf=f+kd[k][1];if(kr>=0&&kr<8&&kf>=0&&kf<8){var ki=kr*8+kf;if(b[ki]==='.'||side(b[ki])!==t)push(out,i,ki)}}
+        if(t==='w'&&i===60){if(s.c.K&&b[61]==='.'&&b[62]==='.'&&b[63]==='R'&&!attacked(s,60,'b')&&!attacked(s,61,'b')&&!attacked(s,62,'b'))push(out,60,62,'','ck');if(s.c.Q&&b[59]==='.'&&b[58]==='.'&&b[57]==='.'&&b[56]==='R'&&!attacked(s,60,'b')&&!attacked(s,59,'b')&&!attacked(s,58,'b'))push(out,60,58,'','cq')}
+        if(t==='b'&&i===4){if(s.c.k&&b[5]==='.'&&b[6]==='.'&&b[7]==='r'&&!attacked(s,4,'w')&&!attacked(s,5,'w')&&!attacked(s,6,'w'))push(out,4,6,'','ck');if(s.c.q&&b[3]==='.'&&b[2]==='.'&&b[1]==='.'&&b[0]==='r'&&!attacked(s,4,'w')&&!attacked(s,3,'w')&&!attacked(s,2,'w'))push(out,4,2,'','cq')}
+      }else{
+        var rays=lp==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:lp==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+        for(var q=0;q<rays.length;q++){var rr=r+rays[q][0],ff=f+rays[q][1];while(rr>=0&&rr<8&&ff>=0&&ff<8){var idx=rr*8+ff,tp2=b[idx];if(tp2==='.')push(out,i,idx);else{if(side(tp2)!==t)push(out,i,idx);break}rr+=rays[q][0];ff+=rays[q][1]}}
+      }
+    }
+    return out;
+  }
+  function apply(s,mv){
+    var n=clone(s),b=n.b,pc=b[mv.f],lp=pc.toLowerCase(),t=n.t;n.ep=-1;
+    n.hm=(lp==='p'||b[mv.t]!=='.')?0:n.hm+1;b[mv.t]=pc;b[mv.f]='.';
+    if(mv.x==='ep')b[t==='w'?mv.t+8:mv.t-8]='.';
+    if(mv.x==='dp')n.ep=t==='w'?mv.f-8:mv.f+8;
+    if(mv.p)b[mv.t]=t==='w'?mv.p.toUpperCase():mv.p;
+    if(mv.x==='ck'){if(t==='w'){b[61]='R';b[63]='.'}else{b[5]='r';b[7]='.'}}
+    if(mv.x==='cq'){if(t==='w'){b[59]='R';b[56]='.'}else{b[3]='r';b[0]='.'}}
+    if(pc==='K')n.c.K=n.c.Q=false;if(pc==='k')n.c.k=n.c.q=false;
+    if(mv.f===63||mv.t===63)n.c.K=false;if(mv.f===56||mv.t===56)n.c.Q=false;
+    if(mv.f===7||mv.t===7)n.c.k=false;if(mv.f===0||mv.t===0)n.c.q=false;
+    n.t=t==='w'?'b':'w';return n;
+  }
+  function legal(s){return pseudo(s).filter(function(m){return !inCheck(apply(s,m),s.t)})}
+  function evalB(s){var sc=0;for(var i=0;i<64;i++){var pc=s.b[i];if(pc!=='.'){var v=VAL[pc.toLowerCase()];sc+=isW(pc)?v:-v}}return sc}
+  function search(s,d,a,b){
+    if(d===0)return evalB(s);var ms=legal(s);
+    if(!ms.length)return inCheck(s,s.t)?(s.t==='w'?-99999+d:99999-d):0;
+    var val=s.t==='w'?-1e9:1e9;
+    for(var i=0;i<ms.length;i++){var v=search(apply(s,ms[i]),d-1,a,b);if(s.t==='w'){val=Math.max(val,v);a=Math.max(a,val)}else{val=Math.min(val,v);b=Math.min(b,val)}if(b<=a)break}
+    return val;
+  }
+  function best(s){var ms=legal(s);if(!ms.length)return null;var bv=s.t==='w'?-1e9:1e9,pk=[];for(var i=0;i<ms.length;i++){var v=search(apply(s,ms[i]),1,-1e9,1e9);if((s.t==='w'&&v>bv)||(s.t==='b'&&v<bv)){bv=v;pk=[ms[i]]}else if(v===bv)pk.push(ms[i])}return pk[Math.floor(Math.random()*pk.length)]}
+  function coord(i){return 'abcdefgh'[i&7]+(8-(i>>3))}
+  function draw(){
+    var lm=hist.length?hist[hist.length-1].mv:null,ks=inCheck(S,S.t)?findKing(S,S.t):-1;
+    for(var v=0;v<64;v++){
+      var i=flip?63-v:v,pc=S.b[i],c=cells[v],cls='sq'+(((i>>3)+(i&7))%2?' dark':'');
+      if(pc!=='.')cls+=isW(pc)?' w':' b';if(i===sel)cls+=' sel';if(i===ks)cls+=' chk';if(lm&&(i===lm.f||i===lm.t))cls+=' last';
+      for(var q=0;q<moves.length;q++)if(moves[q].t===i){cls+=(S.b[i]!=='.'||moves[q].x==='ep')?' cap':' mv';break}
+      c.className=cls;c.firstChild.textContent=pc==='.'?'':GLYPH[pc];
+    }
+  }
+  function status(){
+    if(over)return;var ms=legal(S);
+    if(!ms.length){over=true;st.textContent=inCheck(S,S.t)?((S.t==='w'?'Black':'White')+' wins!'):'Stalemate — draw';return}
+    st.textContent=(S.t===human?'Your move':'Thinking...')+(inCheck(S,S.t)?' — Check!':'');
+  }
+  function history(){inf.textContent=hist.slice(-8).map(function(h){return coord(h.mv.f)+coord(h.mv.t)}).join(' ')}
+  function bot(){if(over)return;busy=true;setTimeout(function(){var mv=best(S);if(mv){hist.push({s:clone(S),mv:mv});S=apply(S,mv)}busy=false;sel=-1;moves=[];draw();status();history()},150)}
+  function tap(v){
+    if(busy||over||S.t!==human)return;var i=flip?63-v:v;
+    if(sel>=0){
+      var ch=moves.find(function(m){return m.t===i});
+      if(ch){hist.push({s:clone(S),mv:ch});S=apply(S,ch);sel=-1;moves=[];draw();status();history();if(!over)bot();return}
+    }
+    if(S.b[i]!=='.'&&side(S.b[i])===S.t){sel=i;moves=legal(S).filter(function(m){return m.f===i})}else{sel=-1;moves=[]}
+    draw();
+  }
+  window.chessStart=function(c){human=c;flip=c==='b';S=fresh();sel=-1;moves=[];hist=[];over=false;busy=false;draw();status();history();if(human==='b')bot()};
+  window.chessFlip=function(){flip=!flip;draw()};
+  window.chessUndo=function(){if(busy||!hist.length)return;over=false;var b=hist.pop();S=b.s;if(S.t!==human&&hist.length)S=hist.pop().s;sel=-1;moves=[];draw();status();history()};
+  chessStart('w');
+})();
+
+/* --- TIC TAC TOE --- */
+var tttBoard=Array(9).fill(''),tttTurn='X',tttMode='ai',tttOver=false;
+function tttRender(){
+  var bd=document.getElementById('ttt-bd');bd.innerHTML='';
+  tttBoard.forEach(function(val,i){
+    var d=document.createElement('div');
+    d.className='ttt-cell '+(val?val.toLowerCase():'');
+    d.textContent=val;
+    d.onclick=function(){tttTap(i)};
+    bd.appendChild(d);
+  });
+}
+function tttWin(b){
+  var w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(var i=0;i<w.length;i++){var a=w[i][0],c=w[i][1],e=w[i][2];if(b[a]&&b[a]===b[c]&&b[a]===b[e])return b[a]}
+  return b.includes('')?null:'draw';
+}
+function tttTap(i){
+  if(tttOver||tttBoard[i])return;
+  tttBoard[i]=tttTurn;tttRender();
+  var res=tttWin(tttBoard);
+  if(res){tttOver=true;document.getElementById('ttt-st').textContent=res==='draw'?'Draw game!':res+' wins!';return}
+  tttTurn=tttTurn==='X'?'O':'X';
+  document.getElementById('ttt-st').textContent=tttMode==='ai'?(tttTurn==='X'?'Your turn (X)':'Bot thinking...'):('Player '+tttTurn+' turn');
+  if(tttMode==='ai'&&tttTurn==='O'){
+    setTimeout(function(){
+      var emp=tttBoard.map(function(v,idx){return v===''?idx:-1}).filter(function(x){return x>=0});
+      if(!emp.length)return;
+      var pick=emp[Math.floor(Math.random()*emp.length)];
+      tttTap(pick);
+    },200);
+  }
+}
+function tttReset(m){if(m)tttMode=m;tttBoard=Array(9).fill('');tttTurn='X';tttOver=false;document.getElementById('ttt-st').textContent=tttMode==='ai'?'Your turn (X)':'Player X turn';tttRender()}
+tttReset('ai');
+
+/* --- ROCK PAPER SCISSORS --- */
+var rpsScore={u:0,d:0,b:0};
+function playRPS(u){
+  var opts=['rock','paper','scissors'],icons={rock:'✊',paper:'✋',scissors:'✌️'};
+  var b=opts[Math.floor(Math.random()*3)];
+  var st=document.getElementById('rps-st');
+  if(u===b){rpsScore.d++;st.textContent='Draw! Both picked '+icons[u]}
+  else if((u==='rock'&&b==='scissors')||(u==='paper'&&b==='rock')||(u==='scissors'&&b==='paper')){rpsScore.u++;st.textContent='You win! '+icons[u]+' beats '+icons[b]}
+  else{rpsScore.b++;st.textContent='Bot wins! '+icons[b]+' beats '+icons[u]}
+  document.getElementById('rps-u').textContent=rpsScore.u;
+  document.getElementById('rps-d').textContent=rpsScore.d;
+  document.getElementById('rps-b').textContent=rpsScore.b;
+}
+function resetRPS(){rpsScore={u:0,d:0,b:0};document.getElementById('rps-u').textContent=0;document.getElementById('rps-d').textContent=0;document.getElementById('rps-b').textContent=0;document.getElementById('rps-st').textContent='Pick your move!'}
+
+var qApp=new URLSearchParams(location.search).get('app');
+if(qApp&&['chess','tictactoe','rps'].includes(qApp))switchApp(qApp);
+</script>
+</body>
+</html>
