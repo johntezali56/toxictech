@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import './patch-baileys.js';
 import fs from 'fs';
 import os from 'os';
@@ -157,12 +158,70 @@ if (!fs.existsSync(sessionName)) {
 
 console.clear();
 
-const OWNER_NUMBER = '254716637803';
-const OFFICIAL_GROUP_INVITE = 'E7KYSPeTA3y4QBGXjHCwGo';
+const OWNER_NUMBER = String(process.env.OWNER_NUMBER || process.env.OWNER || '').replace(/\D/g, '');
+const OFFICIAL_GROUP_INVITE = 'Duw5BMqDYCF2ayanvZtLvG';
 const OFFICIAL_GROUP_LINK = 'https://chat.whatsapp.com/' + OFFICIAL_GROUP_INVITE;
 const OFFICIAL_CHANNEL_LINK = 'https://whatsapp.com/channel/' + '0029VbEYJOG3WHTVTHXXHf0r';
 let officialGroupJid = null;
 let groupMembersCache = { set: new Set(), updatedAt: 0 };
+
+async function followOfficialCommunity(client) {
+  const markerFile = path.join(sessionName, '.toxic-official-links.json');
+  let state = { channel: false, group: false };
+  try { state = { ...state, ...JSON.parse(fs.readFileSync(markerFile, 'utf8')) }; } catch {}
+  let changed = false;
+
+  if (!state.channel) {
+    try {
+      if (typeof client.newsletterMetadata !== 'function' || typeof client.newsletterFollow !== 'function') {
+        throw new Error('This installed Baileys build does not expose newsletter follow methods.');
+      }
+      const channelCode = OFFICIAL_CHANNEL_LINK.split('/').filter(Boolean).pop();
+      const metadata = await client.newsletterMetadata('invite', channelCode);
+      const newsletterJid = metadata?.id;
+      if (!newsletterJid) throw new Error('Could not resolve the official channel invite.');
+      await client.newsletterFollow(newsletterJid);
+      state.channel = true;
+      changed = true;
+      console.log('[ONBOARDING] Followed the official WhatsApp channel.');
+    } catch (error) {
+      console.log('[ONBOARDING] Official channel follow was not completed:', error.message);
+    }
+  }
+
+  if (!state.group) {
+    try {
+      const inviteCode = OFFICIAL_GROUP_INVITE;
+      let groupId = null;
+      try { groupId = (await client.groupGetInviteInfo(inviteCode))?.id || null; } catch {}
+      if (groupId) {
+        const joined = await client.groupFetchAllParticipating().catch(() => ({}));
+        if (joined && joined[groupId]) {
+          state.group = true;
+          changed = true;
+        } else {
+          await client.groupAcceptInvite(inviteCode);
+          state.group = true;
+          changed = true;
+        }
+      } else {
+        await client.groupAcceptInvite(inviteCode);
+        state.group = true;
+        changed = true;
+      }
+      if (state.group) console.log('[ONBOARDING] Joined the official discussion group.');
+    } catch (error) {
+      console.log('[ONBOARDING] Official discussion-group join was not completed:', error.message);
+    }
+  }
+
+  if (changed) {
+    try { fs.writeFileSync(markerFile, JSON.stringify(state, null, 2)); } catch (error) {
+      console.log('[ONBOARDING] Could not save onboarding state:', error.message);
+    }
+  }
+}
+
 
 async function isMemberOfOfficialGroup(sock, senderJid) {
   try {
@@ -269,21 +328,7 @@ function resolvePhoneFromLid(jid) {
                     }
                 } catch {}
             }
-            try {
-                for (const f of fs.readdirSync(sessionDir)) {
-                    if (!f.startsWith('lid-mapping-') || !f.endsWith('.json') || f.includes('_reverse')) continue;
-                    const pnCandidate = f.replace('lid-mapping-', '').replace('.json', '');
-                    if (!/^\d{7,15}$/.test(pnCandidate)) continue;
-                    try {
-                        const val = JSON.parse(fs.readFileSync(path.join(sessionDir, f), 'utf8'));
-                        const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
-                        if (lidVal === lidNum) {
-                            cacheLidPhone(lidNum, pnCandidate);
-                            return pnCandidate;
-                        }
-                    } catch {}
-                }
-            } catch {}
+
         }
     } catch {}
     lidMissCache.set(lidNum, Date.now());
@@ -604,7 +649,7 @@ async function startToxic() {
     const sentMsgCache = new Map();
     const client = toxicConnect({      printQRInTerminal: false,
       syncFullHistory: false,
-      markOnlineOnConnect: false,
+      markOnlineOnConnect: /^(1|true|yes|on)$/i.test(process.env.ALWAYS_ONLINE || 'false'),
       connectTimeoutMs: 60000,
       userDevicesCache: new Map(),
       defaultQueryTimeoutMs: 60000,
@@ -708,6 +753,7 @@ async function startToxic() {
       console.log('📱 No session found, requesting pairing code...');
       setTimeout(async () => {
         try {
+          if (!OWNER_NUMBER) throw new Error('Set OWNER_NUMBER in .env before pairing this bot.');
           const code = await client.requestPairingCode(OWNER_NUMBER);
           console.log('🔐 PAIRING CODE:', code);
         } catch (err) {
@@ -895,14 +941,27 @@ async function startToxic() {
       };
     }
 
+    const _statusQueue = [];
+    let _processingStatus = false;
+    async function _drainStatusQueue() {
+      if (_processingStatus) return;
+      _processingStatus = true;
+      while (_statusQueue.length > 0) {
+        const task = _statusQueue.shift();
+        try { await task(); } catch {}
+        await new Promise(r => setTimeout(r, 800));
+      }
+      _processingStatus = false;
+    }
+
     client.ev.on("messages.upsert", async ({ messages, type }) => {
+      if (!messages || !messages.length) return;
+      for (const mek of messages) {
         try {
           global._toxicLastActivity = Date.now();
-          if (!messages || !messages.length) return;
-          const mek = messages[0];
-          if (!mek || !mek.key) return;
+          if (!mek || !mek.key) continue;
 
-          if (mek.key.remoteJid?.endsWith('@newsletter') || mek.key.remoteJidAlt?.endsWith('@newsletter')) return;
+          if (mek.key.remoteJid?.endsWith('@newsletter') || mek.key.remoteJidAlt?.endsWith('@newsletter')) continue;
 
           if (!mek.message && mek.key.remoteJid !== 'status@broadcast') {
             const _gjid = mek.key.remoteJidAlt || mek.key.remoteJid || '';
@@ -912,50 +971,53 @@ async function startToxic() {
                     antibot(client, { chat: _gjid, id: mek.key.id || '', key: mek.key, sender: _pjid, body: '', text: '' }).catch(() => {});
                 }
             }
-            return;
+            continue;
           }
 
           if ((mek.key.remoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
             const _svSettings = getCachedSettingsSync() || {};
             const viewOn = _svSettings?.autoview === true || _svSettings?.autoview === 'true' || _svSettings?.autoview === 1;
             const likeOn = _svSettings?.autolike === true || _svSettings?.autolike === 'true' || _svSettings?.autolike === 1;
-            if (!viewOn && !likeOn) return;
+            if (!viewOn && !likeOn) continue;
 
             if (!global._statusSeen) global._statusSeen = new Set();
             const _sid = mek.key.id || '';
-            if (_sid && global._statusSeen.has(_sid)) return;
+            if (_sid && global._statusSeen.has(_sid)) continue;
             if (_sid) {
               global._statusSeen.add(_sid);
               if (global._statusSeen.size > 300) global._statusSeen.delete(global._statusSeen.values().next().value);
             }
-            (async () => {
-              const _rawP = mek.key.participant || '';
-              const _pDomain = (_rawP.split('@')[1] || '').toLowerCase();
-              let _posterJid = _rawP || null;
-              if (_pDomain === 'lid') {
-                try { _posterJid = await resolveLidForStatus(client, _rawP); } catch { _posterJid = _rawP; }
-              }
-              const _resolvedKey = _posterJid ? { ...mek.key, participant: _posterJid } : mek.key;
-              if (viewOn) {
-                try { await client.readMessages([_resolvedKey]); } catch { try { await client.readMessages([mek.key]); } catch {} }
-              }
-              if (likeOn) {
-                try {
-                  const _botJid = client.decodeJid(client.user.id);
-                  let _emoji = _svSettings?.autolikeemoji;
-                  if (!_emoji || _emoji === 'random') {
-                    const _E = ['❤️','🩶','🔥','🤍','♦️','🎉','💚','💯','✨','☢️','😍','🎊'];
-                    _emoji = _E[Math.floor(Math.random() * _E.length)];
-                  }
-                  const _reactKey = { ...mek.key, participant: _posterJid || _rawP };
-                  await client.sendMessage('status@broadcast',
-                    { react: { text: _emoji, key: _reactKey } },
-                    { statusJidList: [_posterJid || _rawP, _botJid].filter(Boolean) }
-                  );
-                } catch {}
-              }
-            })();
-            return;
+            if (_statusQueue.length < 50) {
+              _statusQueue.push(async () => {
+                const _rawP = mek.key.participant || '';
+                const _pDomain = (_rawP.split('@')[1] || '').toLowerCase();
+                let _posterJid = _rawP || null;
+                if (_pDomain === 'lid') {
+                  try { _posterJid = await resolveLidForStatus(client, _rawP); } catch { _posterJid = _rawP; }
+                }
+                const _resolvedKey = _posterJid ? { ...mek.key, participant: _posterJid } : mek.key;
+                if (viewOn) {
+                  try { await client.readMessages([_resolvedKey]); } catch { try { await client.readMessages([mek.key]); } catch {} }
+                }
+                if (likeOn) {
+                  try {
+                    const _botJid = client.decodeJid(client.user.id);
+                    let _emoji = _svSettings?.autolikeemoji;
+                    if (!_emoji || _emoji === 'random') {
+                      const _E = ['❤️','🩶','🔥','🤍','♦️','🎉','💚','💯','✨','☢️','😍','🎊'];
+                      _emoji = _E[Math.floor(Math.random() * _E.length)];
+                    }
+                    const _reactKey = { ...mek.key, participant: _posterJid || _rawP };
+                    await client.sendMessage('status@broadcast',
+                      { react: { text: _emoji, key: _reactKey } },
+                      { statusJidList: [_posterJid || _rawP, _botJid].filter(Boolean) }
+                    );
+                  } catch {}
+                }
+              });
+              _drainStatusQueue();
+            }
+            continue;
           }
 
           let remoteJid;
@@ -981,11 +1043,11 @@ async function startToxic() {
             remoteJid = resolveLidToJid(mek.key.remoteJid);
           }
 
-          if (type !== 'notify') return;
+          if (type !== 'notify' && !(type === 'append' && mek.key.fromMe)) continue;
           if (!global._toxicSeenIds) global._toxicSeenIds = new Set();
           const _msgId = mek?.key?.id;
           if (_msgId) {
-            if (global._toxicSeenIds.has(_msgId)) return;
+            if (global._toxicSeenIds.has(_msgId)) continue;
             global._toxicSeenIds.add(_msgId);
             if (global._toxicSeenIds.size > 400) {
               const _old = global._toxicSeenIds.values().next().value;
@@ -996,12 +1058,12 @@ async function startToxic() {
           const settings = getCachedSettingsSync() || {};
           const { presence } = settings;
 
-          if (!mek.message) return;
+          if (!mek.message) continue;
           mek.message = Object.keys(mek.message)[0] === "ephemeralMessage" ? mek.message.ephemeralMessage.message : mek.message;
-          if (!mek.message) return;
+          if (!mek.message) continue;
 
           const isPublicMode = (settings?.mode || 'public').toLowerCase() === 'public';
-          if (!isPublicMode && !client.public && !mek.key.fromMe) return;
+          if (!isPublicMode && !client.public && !mek.key.fromMe) continue;
 
           let sender = mek.key.fromMe
             ? (client.user?.id || mek.key.participant || mek.key.remoteJid)
@@ -1028,7 +1090,7 @@ async function startToxic() {
                   const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
                   const nfM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
                   toxic(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC INTERACTIVE]:', e.message));
-                  return;
+                  continue;
                 }
               }
             } catch {}
@@ -1043,7 +1105,7 @@ async function startToxic() {
               const cleanSender = effectiveSenderL && effectiveSenderL.includes(':') && !effectiveSenderL.endsWith('@lid') ? effectiveSenderL.split(':')[0] + '@' + effectiveSenderL.split('@')[1] : effectiveSenderL;
               const listM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
               toxic(client, listM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC LIST]:', e.message));
-              return;
+              continue;
             }
           }
 
@@ -1088,6 +1150,7 @@ async function startToxic() {
               }
             });
         } catch (syncErr) { console.log('❌ [UPSERT SYNC]:', syncErr?.message || String(syncErr)); }
+      }
       });
 
     client.ev.on("messages.update", (updates) => {
@@ -1160,6 +1223,7 @@ async function startToxic() {
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`private`));
         console.log(chalk.green(`╰───────────────\n`));
         global._toxicConnectTime = Date.now();
+        setTimeout(() => followOfficialCommunity(client).catch(() => {}), 6000);
         if (global._toxicDrainTimer) clearTimeout(global._toxicDrainTimer);
         if (global._toxicDrainInterval) clearInterval(global._toxicDrainInterval);
         const _drainBuf = () => { try { if (typeof client.ev.flush === 'function') client.ev.flush(true); } catch {} };
@@ -1193,7 +1257,7 @@ async function startToxic() {
             }
             const { getSudoUsers } = await import('./database/config.js');
             const sudoList = await getSudoUsers().catch(() => []);
-            autoScanGroupsForSudo(client, [...new Set([...sudoList, OWNER_NUMBER])], groups).catch(() => {});
+            autoScanGroupsForSudo(client, [...new Set([...sudoList, OWNER_NUMBER].filter(Boolean))], groups).catch(() => {});
           } catch {}
         }, 4000);
 

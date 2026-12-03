@@ -1,9 +1,9 @@
 {
-  "name": "ToxicTech-MD",
-  "description": "⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys by Ali the King.",
+  "name": "Toxic-MD",
+  "description": "\u26a1 A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
   "website": "https://github.com/johntezali56/toxictech#readme",
   "repository": "https://github.com/johntezali56/toxictech.git",
-  "logo": "https://raw.githubusercontent.com/johntezali56/toxictech/main/toxic.jpg",
+  "logo": "https://raw.githubusercontent.com/xhclintohn/Music-Clips-Collection/main/images/toxicx.png",
   "success_url": "/",
   "keywords": [
     "whatsapp-bot",
@@ -12,11 +12,10 @@
     "heroku",
     "whatsapp bot",
     "wa bot",
-    "toxictech-md",
     "toxic-md"
   ],
   "scripts": {
-    "postdeploy": "echo 'ToxicTech-MD has been successfully deployed✅'"
+    "postdeploy": "echo 'Toxic-MD has been successfully deployed\u2705'"
   },
   "build": {
     "languages": [
@@ -25,21 +24,35 @@
   },
   "env": {
     "SESSION": {
-      "description": "🔑 Required – Your WhatsApp session ID (generated from ToxicTech Pairing Hub).",
+      "description": "\ud83d\udd11 Required \u2013 Your WhatsApp session ID (generated after linking the bot).",
       "required": true
     },
     "DEVICE": {
-      "description": "Device mode: android (default) or ios. Android uses interactive buttons; iOS uses text-only responses. Accepted values: android, ios, default.",
+      "description": "Device mode: android (default) or ios. Android uses interactive buttons; iOS uses text-only responses(for a reason). Accepted values: android, ios, default.",
       "required": true,
       "value": "default"
     },
     "HEROKU_APP_NAME": {
-      "description": "Optional – The Heroku app name you've used (needed for updating the bot).",
+      "description": "Optional \u2013 The Heroku app name you've used (needed for updating the bot).",
       "required": false
     },
     "HEROKU_API_KEY": {
-      "description": "Optional – Your Heroku API key (only needed for updating the bot).",
+      "description": "Optional \u2013 Your Heroku API key (only needed for updating the bot).",
       "required": false
+    },
+    "OWNER_NUMBER": {
+      "description": "Your WhatsApp number in international format, digits only (example: 2547XXXXXXXX).",
+      "required": true
+    },
+    "ALWAYS_ONLINE": {
+      "description": "Set true to keep the bot online; defaults to false.",
+      "required": false,
+      "value": "false"
+    },
+    "AUTOVIEW": {
+      "description": "Automatically view statuses; defaults to false.",
+      "required": false,
+      "value": "false"
     }
   },
   "addons": [

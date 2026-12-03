@@ -1,10 +1,19 @@
+import 'dotenv/config';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BOT_ENTRY = path.join(__dirname, 'bot.js');
+
+const es6Dir = path.join(__dirname, 'node_modules', 'luxon', 'build', 'es6');
+const es6File = path.join(es6Dir, 'luxon.mjs');
+if (!fs.existsSync(es6File)) {
+  fs.mkdirSync(es6Dir, { recursive: true });
+  fs.writeFileSync(es6File, "export * from '../node/luxon.js';\n");
+}
 
 let child = null;
 let shuttingDown = false;
