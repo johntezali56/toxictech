@@ -2,7 +2,7 @@ import { getGroupSettings, getSudoUsers, resetWarn } from '../database/config.js
 import antiforeign from '../features/antiforeign.js';
 import { resolveTargetJid } from '../lib/lidResolver.js';
 
-const DEVELOPER_NUMBER = "254716637803,254754350471";
+const DEVELOPER_NUMBER = "254716637803";
 
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
@@ -25,7 +25,15 @@ const normalizeJid = (p) => {
     return _num(jid) + '@s.whatsapp.net';
 };
 
-const isDeveloper = (p) => _num(extractJid(p)) === DEVELOPER_NUMBER;
+const isDeveloper = (p) => {
+    const jid = extractJid(p);
+    let number = _num(jid);
+    if (jid.endsWith('@lid')) {
+        const mapped = globalThis.resolvePhoneFromLid?.(jid) || globalThis.lidPhoneCache?.get(number) || globalThis.phoneLidCache?.get(number);
+        if (mapped) number = _num(mapped);
+    }
+    return number === DEVELOPER_NUMBER;
+};
 
 function buildWelcomeCaption(template, userName, participantJid, groupName, desc) {
     if (!template || template.trim() === '') return null;
@@ -109,7 +117,7 @@ const Events = async (client, event, pict) => {
                     const freshMeta = await client.groupMetadata(event.id);
                     const botIsAdmin = freshMeta.participants.some(fp => {
                         const fpJid = extractJid(fp);
-                        return normalizeJid(fpJid) === botJid && fp.admin !== null;
+                        return normalizeJid(fpJid) === botJid && (fp.admin === 'admin' || fp.admin === 'superadmin' || fp.admin === true);
                     });
                     if (botIsAdmin) {
                         const rawDevJid = extractJid(p);
@@ -121,8 +129,10 @@ const Events = async (client, event, pict) => {
 │ 👑 The developer has joined.\n│ Auto-promoted to admin.\n╰───────────────\n> ©𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`,
                             mentions: [devJid]
                         });
+                    } else {
+                        await client.sendMessage(event.id, { text: 'The developer joined, but I cannot promote them until I am made a group admin.' }).catch(() => {});
                     }
-                } catch (e) {}
+                } catch (e) { console.log('[EVENTS] Developer auto-promotion failed:', e.message); }
             }
         }
     }

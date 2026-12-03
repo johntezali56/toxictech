@@ -161,6 +161,7 @@ const EXTRA_ALIASES = {
 
 export const commands = {};
 export const aliases = {};
+export const commandCategories = {};
 
 export let totalCommands = 0;
 
@@ -183,11 +184,13 @@ export const commandsReady = (async () => {
         try {
           const plugin = await import(`file://${filePath}`);
           const cmd = plugin.default;
+          const category = path.relative(pluginsPath, filePath).split(path.sep)[0] || '';
 
           if (Array.isArray(cmd)) {
             for (const singleCmd of cmd) {
               if (singleCmd && singleCmd.name && typeof singleCmd.run === 'function') {
                 commands[singleCmd.name] = singleCmd.run;
+                commandCategories[singleCmd.name] = category;
                 totalCommands++;
                 const allAliases = [...(singleCmd.aliases || []), ...(singleCmd.alias || []), ...(EXTRA_ALIASES[singleCmd.name] || [])];
                 for (const alias of allAliases) {
@@ -198,6 +201,7 @@ export const commandsReady = (async () => {
           } else if (typeof cmd === 'function') {
             const commandName = path.basename(file, '.js');
             commands[commandName] = cmd;
+            commandCategories[commandName] = category;
             totalCommands++;
             const allAliases = [...(EXTRA_ALIASES[commandName] || [])];
             for (const alias of allAliases) {
@@ -205,6 +209,7 @@ export const commandsReady = (async () => {
             }
           } else if (cmd && cmd.name && typeof cmd.run === 'function') {
             commands[cmd.name] = cmd.run;
+            commandCategories[cmd.name] = category;
             totalCommands++;
             const allAliases = [...(cmd.aliases || []), ...(cmd.alias || []), ...(EXTRA_ALIASES[cmd.name] || [])];
             for (const alias of allAliases) {
