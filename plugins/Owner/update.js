@@ -3,7 +3,6 @@ import fs from 'fs';
 import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const execAsync = promisify(exec);
@@ -308,14 +307,16 @@ async function performIncrementalUpdate(client, m, root, opts) {
 export default {
     name: 'update',
     aliases: ['botupdate', 'selfupdate', 'checkupdate', 'upd', 'vupdate'],
-    description: 'Check for updates or install with .update now',
+    description: 'Check for updates or install with .update bot',
     run: async (context) => {
-        await ownerMiddleware(context, async () => {
-            const { client, m, args } = context;
+            const { client, m, args, Owner } = context;
+            if (!Owner) {
+                return client.sendMessage(m.chat, { text: fmt('Only the owner of this bot deployment can update it.') });
+            }
             const root = process.cwd();
             const opts = { cwd: root, timeout: 300000, maxBuffer: 1024 * 1024 * 10 };
             const sub = (args?.[0] || '').toLowerCase().trim();
-            const confirmNow = ['now', 'install', 'confirm', 'yes', 'force'].includes(sub);
+            const confirmNow = ['now', 'install', 'confirm', 'yes', 'force', 'bot'].includes(sub);
 
             client.sendMessage(m.chat, { react: { text: '⏳', key: m.key } }).catch(() => {});
 
@@ -341,7 +342,7 @@ export default {
                         'Update available!',
                         `Latest: ${status.shortSha}${status.ahead ? ` (${status.ahead} commit(s) behind)` : ''}`,
                         ...(status.message ? [`Note: ${status.message}`] : []),
-                        'Type .update now to install.'
+                        'Type .update bot to install.'
                     ];
                     return sendInteractive(client, m, fmt(details.join('\n│ ')));
                 }
@@ -355,6 +356,5 @@ export default {
                 client.sendMessage(m.chat, { react: { text: '❌', key: m.key } }).catch(() => {});
                 return sendInteractive(client, m, fmt(`Update failed: ${err.message || err}`));
             }
-        });
     }
 };

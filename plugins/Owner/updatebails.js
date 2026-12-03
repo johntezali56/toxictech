@@ -22,6 +22,7 @@ export default {
     aliases: ['ub', 'updatebaileys', 'reinstall', 'npmi'],
     description: 'Update only Baileys from the test branch, without wiping node_modules or reinstalling everything (owner/dev only)',
     run: async (context) => {
+        if (!context.isDev) return context.client.sendMessage(context.m.chat, { text: 'This GitHub dependency update is restricted to the primary developer.' });
         await ownerMiddleware(context, async () => {
             const { client, m } = context;
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
