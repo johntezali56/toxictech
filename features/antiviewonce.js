@@ -119,7 +119,7 @@ export default async (client, m) => {
         const ts    = new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' });
         const extra = (media.msg.caption || '').trim();
         const mentions = m.sender ? [m.sender] : [];
-        const caption  = `╭─❏ 「 VIEW ONCE RETRIEVED」\n│ Sender: @${senderNum}\n│ Chat: ${chatType}\n│ Time: ${ts}\n${extra ? '│ Caption: ' + extra + '\n' : ''}│ \n│ Nothing slips past me. 😈\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`;
+        const caption  = `╭─❏ 「 VIEW ONCE RETRIEVED」\n│ Sender: @${senderNum}\n│ Chat: ${chatType}\n│ Time: ${ts}\n${extra ? '│ Caption: ' + extra + '\n' : ''}│ \n│ Nothing slips past me. 😈\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
 
         if (media.type === 'image') {
             await client.sendMessage(botJid, { image: buf, caption, mentions });
