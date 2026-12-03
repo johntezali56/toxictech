@@ -5,13 +5,21 @@ const __dirname = dirname(__filename);
 
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
+
+function isSafeAuthFileName(name) {
+    return typeof name === 'string' && name.length > 0 && name.length <= 128 && !name.includes('/') && !name.includes('\\') && !name.includes('..');
+}
+
+function looksLikeCreds(obj) {
+    return obj && typeof obj === 'object' && (obj.me || obj.signedIdentityKey || obj.noiseKey || obj.signedPreKey);
+}
 
 async function authenticationn() {
     try {
         const sessionDir = path.join(__dirname, '..', 'Session');
         const credsPath = path.join(sessionDir, 'creds.json');
-        const markerPath = path.join(sessionDir, '.session_hash');
-        const sessionFilePath = path.join(sessionDir, '..', 'session.json');
+        const sessionFilePath = path.join(__dirname, '..', 'session.json');
 
         if (!fs.existsSync(sessionDir)) {
             fs.mkdirSync(sessionDir, { recursive: true });
@@ -28,6 +36,8 @@ async function authenticationn() {
                         const sid = parsed.SESSION_ID || parsed.session || parsed.SESSION || '';
                         if (sid && sid !== 'PASTE_YOUR_SESSION_ID_HERE') {
                             sessionData = sid;
+                        } else if (looksLikeCreds(parsed) || (parsed && parsed.files)) {
+                            sessionData = fileContent;
                         }
                     } catch {
                         sessionData = fileContent;
@@ -37,11 +47,7 @@ async function authenticationn() {
         }
 
         if (!sessionData || sessionData === 'zokk') {
-            if (fs.existsSync(credsPath)) {
-                console.log('✅ Using existing local Session/creds.json');
-                return;
-            }
-            console.log('⚠️ No session detected! — set SESSION env or paste your session ID in session.json');
+            console.log('⚠️ No session detected! — set SESSION env or paste your session ID in session.json (this message only shows up in the server/host logs, not in WhatsApp — check your hosting dashboard console, not your chats)');
             return;
         }
 
@@ -50,33 +56,78 @@ async function authenticationn() {
             return;
         }
 
-        let decoded;
+        const retrievalMatch = String(sessionData).trim().match(/^https?:\/\/[^\/\s]+\/session\/([0-9a-f]{24})$/i);
+        if (retrievalMatch) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 15000);
+                const resp = await fetch(String(sessionData).trim(), { signal: controller.signal, headers: { 'Cache-Control': 'no-store' } });
+                clearTimeout(timer);
+                if (!resp.ok) {
+                    console.log('❌ Wrong session! — session link expired or not found, pair again for a fresh link');
+                    return;
+                }
+                sessionData = (await resp.text()).trim();
+            } catch {
+                console.log('❌ Wrong session! — could not fetch session bundle from the link');
+                return;
+            }
+        }
+
+        let decodedText;
+        let parsed;
         try {
-            decoded = Buffer.from(sessionData, 'base64').toString('utf8');
-            JSON.parse(decoded);
+            const trimmed = String(sessionData).trim();
+            if (trimmed.startsWith('{')) {
+                decodedText = trimmed;
+            } else {
+                const raw = Buffer.from(trimmed, 'base64');
+                try {
+                    decodedText = zlib.gunzipSync(raw).toString('utf8');
+                } catch {
+                    decodedText = raw.toString('utf8');
+                }
+            }
+            parsed = JSON.parse(decodedText);
         } catch {
             console.log('❌ Wrong session! — session data is corrupted or not valid base64 JSON');
             return;
         }
 
-        // Only write creds.json if it doesn't exist yet OR if SESSION env/file actually changed
-        const previousHash = fs.existsSync(markerPath) ? fs.readFileSync(markerPath, 'utf8').trim() : '';
-        if (fs.existsSync(credsPath) && previousHash === sessionData.trim()) {
-            console.log('✅ Active session preserved (skipping overwrite)');
+        if (parsed && parsed.files && typeof parsed.files === 'object') {
+            let credsText = null;
+            if (typeof parsed.files['creds.json'] === 'string') {
+                try { credsText = Buffer.from(parsed.files['creds.json'], 'base64').toString('utf8'); } catch {}
+            } else if (parsed.creds) {
+                try { credsText = JSON.stringify(parsed.creds); } catch {}
+            }
+            let credsObj = null;
+            try { credsObj = credsText ? JSON.parse(credsText) : null; } catch {}
+            if (!looksLikeCreds(credsObj)) {
+                console.log('❌ Wrong session! — session bundle is missing valid credentials, existing session was not overwritten');
+                return;
+            }
+            let written = 0;
+            for (const [name, b64] of Object.entries(parsed.files)) {
+                if (!isSafeAuthFileName(name) || typeof b64 !== 'string') continue;
+                try {
+                    fs.writeFileSync(path.join(sessionDir, name), Buffer.from(b64, 'base64'));
+                    written++;
+                } catch {}
+            }
+            if (written === 0 || !fs.existsSync(credsPath)) {
+                fs.writeFileSync(credsPath, credsText, 'utf8');
+            }
+            console.log('✅ Session Successfully loaded');
             return;
         }
 
-        // If a brand-new SESSION ID was provided, clear stale Signal keys so they don't clash
-        if (previousHash && previousHash !== sessionData.trim()) {
-            for (const f of fs.readdirSync(sessionDir)) {
-                if (f !== '.gitkeep') {
-                    try { fs.unlinkSync(path.join(sessionDir, f)); } catch {}
-                }
-            }
+        if (!looksLikeCreds(parsed)) {
+            console.log('❌ Wrong session! — session data is missing valid credentials, existing session was not overwritten');
+            return;
         }
 
-        fs.writeFileSync(credsPath, decoded, 'utf8');
-        fs.writeFileSync(markerPath, sessionData.trim(), 'utf8');
+        fs.writeFileSync(credsPath, decodedText, 'utf8');
         console.log('✅ Session Successfully loaded');
     } catch (e) {
         console.log('❌ Wrong session — ' + e.message);
