@@ -8,7 +8,7 @@ export default async (context) => {
     if (!text) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 Wᴇʙ2Zɪᴩ」
-│ Downloads entire websites as ZIP files\n│ Example: ${prefix}web2zip https://example.com\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ Downloads entire websites as ZIP files\n│ Example: ${prefix}web2zip https://example.com\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
     }
 
     try {
@@ -43,7 +43,7 @@ export default async (context) => {
 
         const caption = `╭─❏ 「 Wᴇʙsɪᴛᴇ Zɪᴩ」
 │ *URL:* ${result.url}\n│ *Files Copied:* ${result.copiedFilesAmount}\n│ *Download Link:*\n│ ${result.downloadUrl}\n│
-│ Click the link above to download the ZIP\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`;
+│ Click the link above to download the ZIP\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
 
         await client.sendMessage(m.chat, { text: caption });
 
@@ -67,6 +67,6 @@ export default async (context) => {
         }
 
         await sendInteractive(client, m, `╭─❏ 「 Fᴀɪʟᴇᴅ」
-│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+│ ${errorMessage}\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`);
     }
 };

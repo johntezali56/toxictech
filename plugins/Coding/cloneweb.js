@@ -39,7 +39,7 @@ export default async (context) => {
     const { client, m, text, prefix } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
-    const fmt = (msg) => `╭─❏ 「 CLONEWEB」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`;
+    const fmt = (msg) => `╭─❏ 「 CLONEWEB」\n│ ${msg}\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
 
     if (!text) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
@@ -69,7 +69,7 @@ export default async (context) => {
         try { host = new URL(url).hostname; } catch {}
 
         const preview = source.length > 12000 ? source.slice(0, 12000) + '\n... [truncated, full source attached below]' : source;
-        const introText = `╭─❏ 「 CLONEWEB」\n│ Source: ${host}\n│ Status: ${res.status}\n│ Size: ${source.length} chars\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`;
+        const introText = `╭─❏ 「 CLONEWEB」\n│ Source: ${host}\n│ Status: ${res.status}\n│ Size: ${source.length} chars\n╰───────────────\n> 𝑇𝛩𝛸𝛪𝐶 - Ƭ𝚵₵𝚮`;
 
         await sendRichCode(client, m, introText, preview, 'html');
         await client.sendMessage(m.chat, {
